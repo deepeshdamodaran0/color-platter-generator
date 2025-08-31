@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Color Palette Generator</title>
+    <!-- Tailwind CSS for modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for a clean, modern look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* Use the Inter font family */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom styling for the "Copied!" notification */
+        #copy-notification {
+            transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex items-center justify-center p-4">
+
+    <main class="w-full max-w-4xl text-center">
+        <!-- Header Section -->
+        <header class="mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-100 mb-2">Color Palette Generator</h1>
+            <p class="text-lg text-gray-400">Click the button to generate a new palette. Click a color to copy its hex code.</p>
+        </header>
+
+        <!-- Color Palette Container -->
+        <div id="palette-container" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 md:gap-6 mb-8">
+            <!-- Color cards will be dynamically inserted here by JavaScript -->
+        </div>
+
+        <!-- Generate Button -->
+        <button id="generate-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transform hover:scale-105 transition-all duration-300 ease-in-out">
+            Generate Palette
+        </button>
+    </main>
+    
+    <!-- "Copied!" Notification Toast -->
+    <div id="copy-notification" class="fixed bottom-10 bg-green-500 text-white py-2 px-5 rounded-lg shadow-xl opacity-0 transform translate-y-4 pointer-events-none">
+        Copied to clipboard!
+    </div>
+
+    <script>
+        // Get references to the DOM elements
+        const paletteContainer = document.getElementById('palette-container');
+        const generateBtn = document.getElementById('generate-btn');
+        const copyNotification = document.getElementById('copy-notification');
+
+        // --- Core Functions ---
+
+        /**
+         * Generates a random hexadecimal color code.
+         * @returns {string} A random hex color like '#a1b2c3'.
+         */
+        function generateRandomHex() {
+            const chars = '0123456789abcdef';
+            let color = '#';
+            for (let i = 0; i < 6; i++) {
+                color += chars[Math.floor(Math.random() * chars.length)];
+            }
+            return color;
+        }
+
+        /**
+         * Creates and displays a new color palette.
+         */
+        function generatePalette() {
+            // Clear any existing colors
+            paletteContainer.innerHTML = '';
+
+            // Generate 5 new color cards
+            for (let i = 0; i < 5; i++) {
+                const hexColor = generateRandomHex();
+
+                // Create the card element
+                const colorCard = document.createElement('div');
+                colorCard.className = 'color-card rounded-xl shadow-md cursor-pointer transform hover:-translate-y-2 transition-transform duration-300 ease-in-out';
+                colorCard.dataset.color = hexColor; // Store color in data attribute
+
+                // Create the color preview swatch
+                const colorSwatch = document.createElement('div');
+                colorSwatch.className = 'w-full h-40 md:h-56 rounded-t-xl';
+                colorSwatch.style.backgroundColor = hexColor;
+                
+                // Create the hex code display area
+                const colorInfo = document.createElement('div');
+                colorInfo.className = 'bg-gray-800 p-4 rounded-b-xl';
+                
+                const hexCodeText = document.createElement('span');
+                hexCodeText.className = 'font-mono text-gray-300 text-lg';
+                hexCodeText.textContent = hexColor.toUpperCase();
+
+                // Assemble the card
+                colorInfo.appendChild(hexCodeText);
+                colorCard.appendChild(colorSwatch);
+                colorCard.appendChild(colorInfo);
+
+                // Add event listener to copy color on click
+                colorCard.addEventListener('click', () => {
+                    copyToClipboard(hexColor);
+                });
+
+                // Add the card to the container
+                paletteContainer.appendChild(colorCard);
+            }
+        }
+
+        /**
+         * Copies the provided text to the user's clipboard and shows a notification.
+         * @param {string} text The text to copy.
+         */
+        function copyToClipboard(text) {
+            // Use the older `execCommand` for broader compatibility in sandboxed environments
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showNotification();
+            } catch (err) {
+                console.error('Failed to copy text: ', err);
+            }
+            document.body.removeChild(textArea);
+        }
+
+        /**
+         * Displays the "Copied!" notification for a short duration.
+         */
+        function showNotification() {
+            copyNotification.classList.remove('opacity-0', 'translate-y-4');
+            copyNotification.classList.add('opacity-100', 'translate-y-0');
+
+            setTimeout(() => {
+                copyNotification.classList.remove('opacity-100', 'translate-y-0');
+                copyNotification.classList.add('opacity-0', 'translate-y-4');
+            }, 2000); // Hide after 2 seconds
+        }
+
+        // --- Event Listeners ---
+
+        // Generate a new palette when the button is clicked
+        generateBtn.addEventListener('click', generatePalette);
+
+        // Generate an initial palette when the page loads
+        window.addEventListener('load', generatePalette);
+    </script>
+
+</body>
+</html>
